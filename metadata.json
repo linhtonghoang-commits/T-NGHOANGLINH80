@@ -1,0 +1,6 @@
+{
+  "name": "Ngữ văn 6 · Bài 4: Quê hương yêu dấu",
+  "description": "Không gian học tập tương tác Bài 4: Quê hương yêu dấu (Ngữ văn 6 - Tập 1, Chân trời sáng tạo) gồm mô phỏng luật thơ lục bát, đọc hiểu văn bản, thực hành tiếng Việt và xưởng tập làm thơ lục bát.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

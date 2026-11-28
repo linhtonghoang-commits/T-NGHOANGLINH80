@@ -1,0 +1,334 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedTeacher() {
+      return isVerified() && request.auth.token.email == 'linh.tonghoang@gmail.com';
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'className', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'className', 'email', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.uid.size() <= 128
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.className is string
+        && data.className.size() <= 32
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProgress(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'checkedGoals',
+          'visitedSteps',
+          'diligencePoints',
+          'quizCorrectCount',
+          'quizAnsweredCount',
+          'practiceCorrectCount',
+          'readingPoints',
+          'poemPoints',
+          'totalScore',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'checkedGoals',
+          'visitedSteps',
+          'diligencePoints',
+          'quizCorrectCount',
+          'quizAnsweredCount',
+          'practiceCorrectCount',
+          'readingPoints',
+          'poemPoints',
+          'totalScore',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.userId.size() <= 128
+        && data.checkedGoals is list
+        && data.checkedGoals.size() <= 10
+        && (data.checkedGoals.size() == 0 || (data.checkedGoals[0] is string && data.checkedGoals[0].size() <= 32))
+        && data.visitedSteps is list
+        && data.visitedSteps.size() <= 25
+        && (data.visitedSteps.size() == 0 || (data.visitedSteps[0] is string && data.visitedSteps[0].size() <= 32))
+        && data.diligencePoints is int
+        && data.diligencePoints >= 0
+        && data.diligencePoints <= 50
+        && data.quizCorrectCount is int
+        && data.quizCorrectCount >= 0
+        && data.quizCorrectCount <= 52
+        && data.quizAnsweredCount is int
+        && data.quizAnsweredCount >= 0
+        && data.quizAnsweredCount <= 52
+        && data.practiceCorrectCount is int
+        && data.practiceCorrectCount >= 0
+        && data.practiceCorrectCount <= 15
+        && data.readingPoints is int
+        && data.readingPoints >= 0
+        && data.readingPoints <= 25
+        && data.poemPoints is int
+        && data.poemPoints >= 0
+        && data.poemPoints <= 20
+        && data.totalScore is int
+        && data.totalScore >= 0
+        && data.totalScore <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPoem(data, userId) {
+      return data.keys().hasAll(['userId', 'topic', 'title', 'lines', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'topic', 'title', 'lines', 'createdAt', 'updatedAt'])
+        && data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.userId.size() <= 128
+        && data.topic is string
+        && data.topic.size() >= 1
+        && data.topic.size() <= 64
+        && data.title is string
+        && data.title.size() <= 120
+        && data.lines is list
+        && data.lines.size() >= 2
+        && data.lines.size() <= 24
+        && data.lines[0] is string
+        && data.lines[0].size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudentScore(data, scoreId) {
+      return data.keys().hasAll([
+          'userId',
+          'fullName',
+          'className',
+          'diligencePoints',
+          'diligenceCompletedCount',
+          'triThucDiligencePoints',
+          'readingDiligencePoints',
+          'practiceDiligencePoints',
+          'poemDiligencePoints',
+          'quizCorrectCount',
+          'quizAnsweredCount',
+          'quizPoints',
+          'totalScore',
+          'scale10',
+          'rankLabel',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'fullName',
+          'className',
+          'diligencePoints',
+          'diligenceCompletedCount',
+          'triThucDiligencePoints',
+          'readingDiligencePoints',
+          'practiceDiligencePoints',
+          'poemDiligencePoints',
+          'quizCorrectCount',
+          'quizAnsweredCount',
+          'quizPoints',
+          'totalScore',
+          'scale10',
+          'rankLabel',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == scoreId
+        && data.userId == request.auth.uid
+        && data.userId.size() <= 128
+        && data.fullName is string
+        && data.fullName.size() >= 1
+        && data.fullName.size() <= 120
+        && data.className is string
+        && data.className.size() >= 1
+        && data.className.size() <= 32
+        && data.diligencePoints is int
+        && data.diligencePoints >= 0
+        && data.diligencePoints <= 50
+        && data.diligenceCompletedCount is int
+        && data.diligenceCompletedCount >= 0
+        && data.diligenceCompletedCount <= 25
+        && data.triThucDiligencePoints is int
+        && data.triThucDiligencePoints >= 0
+        && data.triThucDiligencePoints <= 12
+        && data.readingDiligencePoints is int
+        && data.readingDiligencePoints >= 0
+        && data.readingDiligencePoints <= 16
+        && data.practiceDiligencePoints is int
+        && data.practiceDiligencePoints >= 0
+        && data.practiceDiligencePoints <= 12
+        && data.poemDiligencePoints is int
+        && data.poemDiligencePoints >= 0
+        && data.poemDiligencePoints <= 10
+        && data.quizCorrectCount is int
+        && data.quizCorrectCount >= 0
+        && data.quizCorrectCount <= 52
+        && data.quizAnsweredCount is int
+        && data.quizAnsweredCount >= 0
+        && data.quizAnsweredCount <= 52
+        && data.quizPoints is number
+        && data.quizPoints >= 0
+        && data.quizPoints <= 50
+        && data.totalScore is number
+        && data.totalScore >= 0
+        && data.totalScore <= 100
+        && data.scale10 is string
+        && data.scale10.size() >= 1
+        && data.scale10.size() <= 12
+        && data.rankLabel is string
+        && data.rankLabel.size() >= 1
+        && data.rankLabel.size() <= 32
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/private/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId) && docId == 'profile';
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(docId)
+        && docId == 'profile'
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(docId)
+        && docId == 'profile'
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'className', 'email', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /users/{userId}/progress/{progressId} {
+      allow get: if isOwner(userId) && isValidId(progressId);
+      allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(progressId)
+        && isValidUserProgress(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(progressId)
+        && isValidUserProgress(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'checkedGoals',
+          'visitedSteps',
+          'diligencePoints',
+          'quizCorrectCount',
+          'quizAnsweredCount',
+          'practiceCorrectCount',
+          'readingPoints',
+          'poemPoints',
+          'totalScore',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(progressId);
+    }
+
+    match /users/{userId}/poems/{poemId} {
+      allow get: if isOwner(userId) && isValidId(poemId);
+      allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(poemId)
+        && isValidUserPoem(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(poemId)
+        && isValidUserPoem(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['topic', 'title', 'lines', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(poemId);
+    }
+
+    match /studentScores/{scoreId} {
+      allow get: if (isOwner(scoreId) && isValidId(scoreId))
+        || (isBootstrappedTeacher() && isValidId(scoreId));
+      allow list: if isBootstrappedTeacher()
+        || (isVerified() && resource.data.userId == request.auth.uid);
+      allow create: if isOwner(scoreId)
+        && isValidId(scoreId)
+        && isValidStudentScore(incoming(), scoreId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(scoreId)
+        && isValidId(scoreId)
+        && isValidStudentScore(incoming(), scoreId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName',
+          'className',
+          'diligencePoints',
+          'diligenceCompletedCount',
+          'triThucDiligencePoints',
+          'readingDiligencePoints',
+          'practiceDiligencePoints',
+          'poemDiligencePoints',
+          'quizCorrectCount',
+          'quizAnsweredCount',
+          'quizPoints',
+          'totalScore',
+          'scale10',
+          'rankLabel',
+          'updatedAt'
+        ]);
+      allow delete: if (isOwner(scoreId) || isBootstrappedTeacher()) && isValidId(scoreId);
+    }
+  }
+}

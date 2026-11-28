@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private learner profile stored under the authenticated user's namespace.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student full name (Họ và tên)."
+        },
+        "className": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Student class name (Lớp)."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified email address of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "className", "email", "createdAt", "updatedAt"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Synced learning objective checkboxes, rubric points, and quiz completion metrics for Bài 4.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner user ID."
+        },
+        "checkedGoals": {
+          "type": "array",
+          "description": "List of completed learning objective IDs (max 10)."
+        },
+        "visitedSteps": {
+          "type": "array",
+          "description": "List of completed diligence checkpoint IDs across non-quiz sections (max 25)."
+        },
+        "diligencePoints": {
+          "type": "integer",
+          "description": "Diligence score across Tri thức, Văn bản, Tiếng Việt, Tập làm thơ (0-50)."
+        },
+        "quizCorrectCount": {
+          "type": "integer",
+          "description": "Number of correct answers in the mastery quiz (0-52)."
+        },
+        "quizAnsweredCount": {
+          "type": "integer",
+          "description": "Total answered questions in the mastery quiz (0-52)."
+        },
+        "practiceCorrectCount": {
+          "type": "integer",
+          "description": "Number of correct Vietnamese practice exercises (0-15)."
+        },
+        "readingPoints": {
+          "type": "integer",
+          "description": "Diligence points earned in Reading Comprehension section (0-25)."
+        },
+        "poemPoints": {
+          "type": "integer",
+          "description": "Diligence points earned in Lục bát Poem Workshop section (0-20)."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Total score out of 100 (50 diligence + 50 mastery quiz, rounded integer 0-100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "checkedGoals",
+        "visitedSteps",
+        "diligencePoints",
+        "quizCorrectCount",
+        "quizAnsweredCount",
+        "practiceCorrectCount",
+        "readingPoints",
+        "poemPoints",
+        "totalScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPoem": {
+      "title": "UserPoem",
+      "description": "A student-composed Lục bát poem saved to their account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "lines": {
+          "type": "array",
+          "description": "Array of poem lines (2 to 24 lines)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "topic", "title", "lines", "createdAt", "updatedAt"]
+    },
+    "StudentScoreSummary": {
+      "title": "StudentScoreSummary",
+      "description": "Non-PII academic score summary synced by authenticated students so verified teachers can review and export class grades.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "className": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "diligencePoints": { "type": "integer" },
+        "diligenceCompletedCount": { "type": "integer" },
+        "triThucDiligencePoints": { "type": "integer" },
+        "readingDiligencePoints": { "type": "integer" },
+        "practiceDiligencePoints": { "type": "integer" },
+        "poemDiligencePoints": { "type": "integer" },
+        "quizCorrectCount": { "type": "integer" },
+        "quizAnsweredCount": { "type": "integer" },
+        "quizPoints": { "type": "number" },
+        "totalScore": { "type": "number" },
+        "scale10": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "rankLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "className",
+        "diligencePoints",
+        "diligenceCompletedCount",
+        "triThucDiligencePoints",
+        "readingDiligencePoints",
+        "practiceDiligencePoints",
+        "poemDiligencePoints",
+        "quizCorrectCount",
+        "quizAnsweredCount",
+        "quizPoints",
+        "totalScore",
+        "scale10",
+        "rankLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "PII-isolated private profile document for each authenticated learner."
+    },
+    "/users/{userId}/progress/{progressId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Synced lesson progress, rubric breakdown, and total score owned by the user."
+    },
+    "/users/{userId}/poems/{poemId}": {
+      "schema": { "$ref": "#/entities/UserPoem" },
+      "description": "Student-composed Lục bát poems owned by the user."
+    },
+    "/studentScores/{scoreId}": {
+      "schema": { "$ref": "#/entities/StudentScoreSummary" },
+      "description": "Class-wide academic score summaries (no email PII) readable by verified owner or bootstrapped teacher."
+    }
+  }
+}
